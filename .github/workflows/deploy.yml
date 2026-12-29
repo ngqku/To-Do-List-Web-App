@@ -1,0 +1,143 @@
+# Uploads the site to InfinityFree over FTP whenever main changes.
+# Only changed files are sent, so a failed run can simply be re-run.
+#
+# Review gate: GitHub branch protection is not available on our free private
+# repository, so the deploy checks the review itself. A push to main only
+# deploys if it is the exact merge of a pull request that has an approving
+# review of its final commit from someone other than the author. If it is not,
+# the run fails with the reason, and nothing reaches the live site. Once the
+# pull request is approved, press "Re-run jobs" and the deploy goes through.
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  review-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Require an approved pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          REF: ${{ github.ref }}
+          TRIGGERING: ${{ github.triggering_actor }}
+          BEFORE: ${{ github.event.before }}
+          FORCED: ${{ github.event.forced }}
+        run: |
+          set -euo pipefail
+
+          # Never deploy an old run: a re-run of an old commit must not bring
+          # old code back over newer code. Only the current head of main may deploy.
+          main_head=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          if [ "$SHA" != "$main_head" ]; then
+            echo "::error title=Stale run::$SHA is no longer the head of main ($main_head), so it was not deployed. If the newer commits are fine, the repo manager can run the deploy by hand from main."
+            exit 1
+          fi
+
+          # Only the repo manager can start a deploy by hand, and only from main,
+          # so nobody can deploy an unreviewed branch from the Actions tab.
+          # Both the person who started the run and the person who re-ran it
+          # must be the repo manager.
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$ACTOR" = "ngqku" ] && [ "$TRIGGERING" = "ngqku" ] && [ "$REF" = "refs/heads/main" ]; then
+              echo "Manual run on main by $ACTOR: review check skipped."
+              exit 0
+            fi
+            echo "::error title=Manual deploy not allowed::Only ngqku can run this by hand, and only on main. Started by $ACTOR, triggered by $TRIGGERING, on $REF."
+            exit 1
+          fi
+
+          # The deploy uploads the whole tree, not just the last commit, so the
+          # commit before this one must itself have been deployed by a passing
+          # run. A merge that failed this gate therefore blocks every later
+          # deploy until the repo manager reviews it and deploys by hand.
+          if [ "$FORCED" = "true" ]; then
+            echo "::error title=Forced push::main was force-pushed, so it was not deployed. The repo manager can run the deploy by hand from main."
+            exit 1
+          fi
+          ok=$(gh api "repos/$REPO/actions/workflows/deploy.yml/runs?head_sha=$BEFORE&branch=main&status=success" --jq '.total_count')
+          if [ "$ok" -lt 1 ]; then
+            echo "::error title=Earlier commit not deployed::The commit before this one ($BEFORE) never passed the review gate, so this deploy would also ship its unreviewed changes. The repo manager should review it and run the deploy by hand from main."
+            exit 1
+          fi
+
+          prs=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[].number')
+          if [ -z "$prs" ]; then
+            echo "::error title=No pull request::Commit $SHA reached main without a pull request, so it was not deployed. Changes must go through a pull request."
+            exit 1
+          fi
+
+          found=0
+          for pr in $prs; do
+            info=$(gh api "repos/$REPO/pulls/$pr" --jq '"\(.merged) \(.base.ref) \(.merge_commit_sha) \(.head.sha) \(.user.login)"')
+            read -r merged base merge_sha head author <<< "$info"
+
+            # Only the pull request that this exact push merged into main counts.
+            if [ "$merged" != "true" ] || [ "$base" != "main" ] || [ "$merge_sha" != "$SHA" ]; then
+              continue
+            fi
+            found=1
+
+            # Latest review state per reviewer, so a later "changes requested"
+            # cancels an earlier approval. Only approvals of the final commit
+            # count, so new commits after an approval need a fresh approval.
+            # The author cannot approve their own pull request.
+            gh api --paginate "repos/$REPO/pulls/$pr/reviews" \
+              --jq '.[] | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED") | "\(.user.login) \(.state) \(.commit_id)"' \
+              > reviews.txt
+            approvers=$(awk -v author="$author" -v head="$head" \
+              '{ state[$1] = $2; commit[$1] = $3 } END { for (u in state) if (state[u] == "APPROVED" && commit[u] == head && u != author) print u }' \
+              reviews.txt)
+
+            if [ -z "$approvers" ]; then
+              echo "::error title=Not reviewed::Pull request #$pr (by $author) has no approval of its final commit from another member, so it was not deployed. Get it approved, then press Re-run jobs."
+              exit 1
+            fi
+            echo "PR #$pr by $author approved by: $(echo "$approvers" | paste -sd' ' -)"
+          done
+
+          if [ "$found" -ne 1 ]; then
+            echo "::error title=No matching pull request::No merged pull request into main produced commit $SHA, so it was not deployed."
+            exit 1
+          fi
+
+  deploy:
+    needs: review-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Upload changed files
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOSTNAME }}
+          port: ${{ secrets.FTP_PORT }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /htdocs/
+          timeout: 120000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .playwright-mcp/**
+            .vercelignore
+            README.md
+            TODO.md
