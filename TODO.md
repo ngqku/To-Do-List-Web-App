@@ -8,38 +8,38 @@ Khamisi: General tasks\
 
 ## Table 1: Task Breakdown
 
-| ID | Task | Assigned to | Deadline |
-|---|---|---|---|
-| **Core** | | | |
-| T1 | Set up GitHub repository | Ngaku | Wed 30 Dec |
-| T2 | Choose stack and hosting | Ngaku | Wed 30 Dec |
-| T3 | Design database | Ngaku | Wed 30 Dec |
-| T4 | Create app skeleton | Mutyaba | Wed 31 Dec |
-| T5 | Deploy skeleton | Ngaku | Thu 31 Dec |
-| T6 | Build sign-up, login, logout | Mutyaba | Thu 31 Dec |
-| T7 | Add sessions and page protection | Mutyaba | Thu 31 Dec |
-| T8 | Build sign-up and login pages | Mutyaba | Thu 31 Dec |
-| T9 | Build list API | Khamisi | Thu 31 Dec |
-| T10 | Build item API | Khamisi | Fri 1 Jan |
-| T11 | Build list screens | Khamisi | Fri 1 Jan |
-| T12 | Build item screens | Mutyaba | Fri 1 Jan |
-| T13 | Style done items and show open count | Khamisi | Fri 1 Jan |
-| T14 | Make layout responsive | Khamisi | Sat 2 Jan |
-| T15 | Test security | Mutyaba | Sat 2 Jan |
-| T16 | Test and debug the live app | Ngaku | Sat 2 Jan |
-| T17 | Write README | Ngaku | Sun 3 Jan |
-| T18 | Create test account | Ngaku | Sun 3 Jan |
-| T19 | Submit deliverables | Ngaku | Sun 3 Jan |
-| **Stretch goals (optional)** | | | |
-| S1 | Dark mode | Ngaku | Sun 3 Jan |
-| S2 | Filters and "clear completed" | Khamisi | Sun 3 Jan |
-| S3 | Accessibility | Mutyaba | Sun 3 Jan |
-| S4 | Due dates and overdue highlight | Khamisi | Sun 3 Jan |
-| S5 | Drag-and-drop reorder | Khamisi | Sun 3 Jan |
-| S6 | Automated tests on every push (CI) | Ngaku | Sun 3 Jan |
-| S7 | Password reset or Google/GitHub sign-in | Mutyaba | Sun 3 Jan |
-| S8 | Share a list | Mutyaba | Sun 3 Jan |
-| S9 | Demo video (max 3 minutes) | Ngaku | Sun 3 Jan |
+| ID | Task | Assigned to | Deadline | Done |
+|---|---|---|---|---|
+| **Core** | | | | |
+| T1 | Set up GitHub repository | Ngaku | Wed 30 Dec | <input type="checkbox" checked> |
+| T2 | Choose stack and hosting | Ngaku | Wed 30 Dec | <input type="checkbox" checked> |
+| T3 | Design database | Ngaku | Wed 30 Dec | <input type="checkbox" > |
+| T4 | Create app skeleton | Ngaku | Wed 31 Dec | <input type="checkbox" > |
+| T5 | Deploy skeleton | Ngaku | Thu 31 Dec | <input type="checkbox" > |
+| T6 | Build sign-up, login, logout | Mutyaba | Thu 31 Dec | <input type="checkbox" > |
+| T7 | Add sessions and page protection | Mutyaba | Thu 31 Dec | <input type="checkbox" > |
+| T8 | Build sign-up and login pages | Mutyaba | Thu 31 Dec | <input type="checkbox" > |
+| T9 | Build list API | Khamisi | Thu 31 Dec | <input type="checkbox" > |
+| T10 | Build item API | Khamisi | Fri 1 Jan | <input type="checkbox" > |
+| T11 | Build list screens | Khamisi | Fri 1 Jan | <input type="checkbox" > |
+| T12 | Build item screens | Mutyaba | Fri 1 Jan | <input type="checkbox" > |
+| T13 | Style done items and show open count | Khamisi | Fri 1 Jan | <input type="checkbox" > |
+| T14 | Make layout responsive | Khamisi | Sat 2 Jan | <input type="checkbox" > |
+| T15 | Test security | Mutyaba | Sat 2 Jan | <input type="checkbox" > |
+| T16 | Test and debug the live app | Ngaku | Sat 2 Jan | <input type="checkbox" > |
+| T17 | Write README | Ngaku | Sun 3 Jan | <input type="checkbox" > |
+| T18 | Create test account | Ngaku | Sun 3 Jan | <input type="checkbox" > |
+| T19 | Submit deliverables | Ngaku | Sun 3 Jan | <input type="checkbox" > |
+| **Stretch goals (optional)** | | | | |
+| S1 | Dark mode | Ngaku | Sun 3 Jan | <input type="checkbox" > |
+| S2 | Filters and "clear completed" | Khamisi | Sun 3 Jan | <input type="checkbox" > |
+| S3 | Accessibility | Mutyaba | Sun 3 Jan | <input type="checkbox" > |
+| S4 | Due dates and overdue highlight | Khamisi | Sun 3 Jan | <input type="checkbox" > |
+| S5 | Drag-and-drop reorder | Khamisi | Sun 3 Jan | <input type="checkbox" > |
+| S6 | Automated tests on every push (CI) | Ngaku | Sun 3 Jan | <input type="checkbox" > |
+| S7 | Password reset or Google/GitHub sign-in | Mutyaba | Sun 3 Jan | <input type="checkbox" > |
+| S8 | Share a list | Mutyaba | Sun 3 Jan | <input type="checkbox" > |
+| S9 | Demo video (max 3 minutes) | Ngaku | Sun 3 Jan | <input type="checkbox" > |
 
 ## Table 2: Task Details, Requirements and Dependencies
 
